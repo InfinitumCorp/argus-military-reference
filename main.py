@@ -74,8 +74,9 @@ def run_pipeline(raw_observations, source_name: str):
     print("All recommendations remain advisory.")
     print("=" * 76)
     out_path = Path(__file__).parent / "argus_picture.json"
-    with open(out_path, "w") as f:
-        json.dump(final_picture, f, indent=2)
+    # Final picture is sealed with inf512-v1 when INF512_MASTER_KEY is set;
+    # otherwise it stays plaintext exactly as before (one warning logged).
+    store.crypto.write(out_path, final_picture, "final-picture", "final")
 
 
 def geo_status_line(picture: dict) -> str | None:
