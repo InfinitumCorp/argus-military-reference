@@ -39,3 +39,20 @@ Mission data stays on the private Firmament path.
 
 Optional, explicit CID-authenticated artifact transport: [integration contract](LABYRINTH.md).
 No exercise records are exported automatically.
+
+## inf512-v1 encryption at rest
+
+Edge-store pictures, Firmament provenance exports and the final pipeline picture are
+sealed with **inf512-v1** (512-bit key material — there is no "AES-512") when
+`INF512_MASTER_KEY` is set (64 bytes, hex or base64):
+
+```bash
+python -c "from argus.inf512 import generate_master_env_value; print(generate_master_env_value())"
+export INF512_MASTER_KEY=<that value>   # store in your keystore, never in git
+python main.py
+```
+
+Without a key the files stay plaintext exactly as before and one warning is logged.
+Existing plaintext files read back transparently and can be migrated in place with
+`EncryptedJsonStore.migrate_file`. Scope, limits, and what is *not* covered:
+[SECURITY-ENCRYPTION.md](SECURITY-ENCRYPTION.md).
